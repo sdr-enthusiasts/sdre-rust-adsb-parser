@@ -2,7 +2,7 @@
 name = "sdre-rust-adsb-parser"
 version = "0.1.0-alpha.3"
 edition = "2024"
-authors = ["Fred Clausen"]
+# Authors: Fred Clausen
 documentation = "https://github.com/sdr-enthusiasts/sdre-rust-adsb-parser"
 homepage = "https://github.com/sdr-enthusiasts/sdre-rust-adsb-parser"
 repository = "https://github.com/sdre-enthusiasts/sdre-rust-adsb-parser"
