@@ -18,7 +18,12 @@
       let
         pkgs = import nixpkgs {
           inherit system;
+          overlays = [ precommit.overlays.rust ];
         };
+
+        # The one Rust toolchain: the dev shell and the lint hooks.
+        rustToolchain = pkgs.rust-bin.fromRustupToolchainFile ./rust-toolchain.toml;
+
         chk = precommit.lib.mkCheck {
           inherit system;
           src = ./.;
@@ -29,19 +34,11 @@
 
           # ── Feature toggles ─────────────────────────────
           check_rust = true;
-          check_docker = false;
-          check_python = false;
+          inherit rustToolchain;
 
           # Rust-specific knobs (safe to leave here)
           enableXtask = false;
-
-          # Python-specific knobs (safe to leave here)
-          python = {
-            enableBlack = true;
-            enableFlake8 = true;
-          };
         };
-        extraDev = chk.passthru.devPackages or [ ];
         corePkgs = chk.enabledPackages or [ ];
       in
       with pkgs;
@@ -49,8 +46,7 @@
         checks.pre-commit = chk;
 
         devShells.default = mkShell {
-          # 👇 and now we can just inherit them
-          buildInputs = extraDev ++ corePkgs;
+          buildInputs = [ rustToolchain ] ++ corePkgs;
 
           shellHook = ''
             ${chk.shellHook}
